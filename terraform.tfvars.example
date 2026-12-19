@@ -1,0 +1,3 @@
+access_key  = "INSERT_ACCESS_KEY"
+secret_key  = "INSERT_SECRET_KEY"
+bucket_name = "lab5-s3-change-me"

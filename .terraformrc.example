@@ -1,0 +1,10 @@
+provider_installation {
+  network_mirror {
+    url     = "https://terraform-mirror.mcs.mail.ru/"
+    include = ["registry.terraform.io/hashicorp/aws"]
+  }
+
+  direct {
+    exclude = ["registry.terraform.io/hashicorp/aws"]
+  }
+}
