@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Распознавание объектов</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #151513;
+      --panel: #20201c;
+      --border: #3d3b32;
+      --text: #fbf5e7;
+      --muted: #bbb5a5;
+      --accent: #ffca76;
+      --error: #ffc1af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main { width: min(72rem, 100% - 3rem); margin: clamp(2.5rem, 9vw, 7rem) auto; }
+    header { margin-bottom: 2rem; }
+    h1 { margin: 0; font: 400 clamp(2.5rem, 7vw, 5rem)/1 Georgia, serif; }
+    h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+    .provider { margin: .75rem 0 0; color: var(--accent); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: clamp(1rem, 3vw, 2rem);
+      min-width: 0;
+    }
+    .preview { margin: 0 0 1.25rem; }
+    .preview img {
+      display: block;
+      width: 100%;
+      max-height: 28rem;
+      object-fit: contain;
+      background: var(--background);
+      border-radius: .4rem;
+    }
+    label { display: block; margin-bottom: .5rem; font-weight: 650; }
+    input {
+      display: block;
+      width: 100%;
+      border: 1px dashed var(--border);
+      border-radius: .4rem;
+      color: var(--text);
+      font: inherit;
+      padding: .65rem;
+    }
+    input::file-selector-button {
+      border: 0;
+      border-radius: .25rem;
+      background: #373429;
+      color: var(--text);
+      font: inherit;
+      padding: .35rem .65rem;
+      margin-inline-end: .75rem;
+      cursor: pointer;
+    }
+    .hint, .empty { color: var(--muted); }
+    .hint { margin: .5rem 0 1.25rem; font-size: .9rem; }
+    button {
+      background: var(--accent);
+      color: #221805;
+      border: 0;
+      border-radius: .35rem;
+      font: inherit;
+      font-weight: 650;
+      padding: .75rem 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: #ffe0ac; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .error { margin: 1rem 0 0; color: var(--error); }
+    .empty { margin: 0; }
+    .objects { padding: 0; margin: 0; list-style: none; }
+    .objects li {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: .75rem 0;
+      border-top: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .confidence {
+      color: var(--accent);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 42rem) {
+      main { width: calc(100% - 2rem); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Распознавание объектов</h1>
+      <p class="provider">{{ provider }}</p>
+    </header>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="upload-title">
+        <h2 id="upload-title">Фотография</h2>
+        {% if photo %}
+        <figure class="preview">
+          <img src="{{ photo }}" alt="Изображение, загруженное для анализа">
+        </figure>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+          <label for="image">{{ "Выбрать другое изображение" if photo else "Выбрать изображение" }}</label>
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png" required aria-describedby="formats">
+          <p class="hint" id="formats">JPEG или PNG, до 5 МБ и 16 Мп.</p>
+          <button type="submit">Распознать объекты</button>
+        </form>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      </section>
+      <section class="panel" aria-labelledby="result-title">
+        <h2 id="result-title">Найденные объекты</h2>
+        {% if objects %}
+        <ul class="objects" role="list">
+          {% for object in objects %}
+          <li>
+            <span>{{ object.name }}</span>
+            {% if object.confidence is not none %}
+            <span class="confidence" aria-label="Уверенность {{ object.confidence }}%">{{ object.confidence }}%</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% elif objects is defined %}
+        <p class="empty">Объекты не обнаружены.</p>
+        {% elif error %}
+        <p class="empty">Результат недоступен.</p>
+        {% else %}
+        <p class="empty">Загрузи фотографию, чтобы увидеть результат.</p>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+</body>
+</html>
