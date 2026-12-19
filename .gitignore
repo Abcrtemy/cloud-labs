@@ -1,0 +1,6 @@
+.env
+__pycache__/
+.venv/
+.tools/
+*kubeconfig*.yaml
+.DS_Store

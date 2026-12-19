@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab4-vision
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lab4-vision
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lab4-vision
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: docker.io/library/lab4-vision:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: vision-settings
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            timeoutSeconds: 3
